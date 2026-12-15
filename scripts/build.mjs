@@ -140,10 +140,12 @@ export async function baue({ veroeffentlichen = false, umgebung = process.env, z
       await writeFile(join(ziel, seite.ziel), html);
     }
 
-    const kontakt = ersetze(await lies('impressum/kontakt.js'), {
-      KONTAKT_DATEN: roh(JSON.stringify(verschluessele(impressum.IMPRESSUM_EMAIL))),
-    });
+    // Das Geheimnis steht im Skript, die verschlüsselten Daten in k.json. Das Skript lädt k.json erst
+    // nach der ersten echten Eingabe.
+    const { geheimnis, daten: kontaktDaten } = verschluessele(impressum.IMPRESSUM_EMAIL);
+    const kontakt = ersetze(await lies('impressum/kontakt.js'), { KONTAKT_GEHEIMNIS: roh(geheimnis) });
     await writeFile(join(ziel, 'impressum/kontakt.js'), kontakt);
+    await writeFile(join(ziel, 'impressum/k.json'), `${JSON.stringify(kontaktDaten)}\n`);
     await writeFile(join(ziel, 'robots.txt'), await lies('robots.txt'));
     await writeFile(join(ziel, 'favicon.svg'), await lies('favicon.svg'));
 

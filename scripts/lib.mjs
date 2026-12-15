@@ -3,7 +3,7 @@
 // Grundsatz: Keine Funktion hier gibt Werte aus dem Impressum aus. Fehlermeldungen nennen nur
 // Namen von Secrets, Dateipfade und die Art eines Fundes, nie den Inhalt.
 
-import { randomInt } from 'node:crypto';
+import { createCipheriv, createDecipheriv, pbkdf2Sync, randomBytes, randomInt } from 'node:crypto';
 
 /** Namen der GitHub-Actions-Secrets, die beim Veröffentlichen gesetzt sein müssen. */
 export const SECRETS = ['IMPRESSUM_NAME', 'IMPRESSUM_STRASSE', 'IMPRESSUM_ORT', 'IMPRESSUM_EMAIL'];
@@ -81,36 +81,46 @@ export function umschreibung(email) {
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 /**
- * Zerlegt und verschlüsselt die Adresse für impressum/kontakt.js.
- * Jedes Byte wird mit einem zufälligen Schlüsselbyte (1–255, also nie 0) verknüpft (XOR), das
- * Ergebnis in 3 bis 4 Teile zerlegt und in zufälliger Reihenfolge mit Position abgelegt.
- * Bei jedem Build entstehen neue Schlüssel.
+ * Runden für PBKDF2. Die Rechnung kostet im Browser je nach Gerät etwa 0,25 bis 1 Sekunde, einmal nach der
+ * ersten Eingabe. Für einen Menschen kaum spürbar, für massenhaftes Abgrasen mit ausgeführtem JavaScript teuer.
  */
-export function verschluessele(email, zufall = randomInt) {
-  const klar = Buffer.from(email, 'utf8');
-  const schluessel = Array.from(klar, () => zufall(1, 256));
-  const geheim = Array.from(klar, (b, i) => b ^ schluessel[i]);
-  const anzahl = Math.min(klar.length, 3 + zufall(0, 2));
+export const ITERATIONEN = 2_000_000;
+
+/**
+ * Verschlüsselt die Adresse für das Impressum.
+ * - `geheimnis` (16 Zufallsbytes) kommt in impressum/kontakt.js.
+ * - `daten` kommt in impressum/k.json, die das Skript erst nach der ersten echten Eingabe lädt:
+ *   Salz, IV, Rundenzahl und der Geheimtext (AES-256-GCM mit angehängtem Prüfwert), in 3 bis 4 Teile
+ *   zerlegt und in zufälliger Reihenfolge mit Position abgelegt.
+ * Der Schlüssel entsteht per PBKDF2-SHA-256 aus Geheimnis und Salz. Bei jedem Build ist alles neu.
+ */
+export function verschluessele(email, { iterationen = ITERATIONEN, zufall = randomInt } = {}) {
+  const geheimnis = randomBytes(16);
+  const salz = randomBytes(16);
+  const iv = randomBytes(12);
+  const schluessel = pbkdf2Sync(geheimnis, salz, iterationen, 32, 'sha256');
+  const chiffre = createCipheriv('aes-256-gcm', schluessel, iv);
+  const geheim = Buffer.concat([chiffre.update(email, 'utf8'), chiffre.final(), chiffre.getAuthTag()]);
+  const anzahl = 3 + zufall(0, 2);
   const grenzen = new Set();
-  while (grenzen.size < anzahl - 1) grenzen.add(zufall(1, klar.length));
-  const schnitte = [0, ...[...grenzen].sort((a, b) => a - b), klar.length];
+  while (grenzen.size < anzahl - 1) grenzen.add(zufall(1, geheim.length));
+  const schnitte = [0, ...[...grenzen].sort((a, b) => a - b), geheim.length];
   const teile = [];
-  for (let i = 0; i < schnitte.length - 1; i++) teile.push([i, hex(geheim.slice(schnitte[i], schnitte[i + 1]))]);
+  for (let i = 0; i < schnitte.length - 1; i++) teile.push([i, hex(geheim.subarray(schnitte[i], schnitte[i + 1]))]);
   for (let i = teile.length - 1; i > 0; i--) {
     const j = zufall(0, i + 1);
     [teile[i], teile[j]] = [teile[j], teile[i]];
   }
-  return { k: hex(schluessel).split('').reverse().join(''), t: teile };
+  return { geheimnis: hex(geheimnis), daten: { n: iterationen, s: hex(salz), i: hex(iv), t: teile } };
 }
 
-/** Gegenstück zu verschluessele(); dieselbe Rechnung steht in src/impressum/kontakt.js. */
-export function entschluessele(daten) {
-  const geheim = Buffer.from(
-    [...daten.t].sort((a, b) => a[0] - b[0]).map((t) => t[1]).join(''),
-    'hex',
-  );
-  const schluessel = Buffer.from(daten.k.split('').reverse().join(''), 'hex');
-  return Buffer.from(geheim.map((b, i) => b ^ schluessel[i])).toString('utf8');
+/** Gegenstück zu verschluessele(); dieselbe Rechnung macht src/impressum/kontakt.js mit Web Crypto. */
+export function entschluessele({ geheimnis, daten }) {
+  const geheim = Buffer.from([...daten.t].sort((a, b) => a[0] - b[0]).map((t) => t[1]).join(''), 'hex');
+  const schluessel = pbkdf2Sync(Buffer.from(geheimnis, 'hex'), Buffer.from(daten.s, 'hex'), daten.n, 32, 'sha256');
+  const entschluesselung = createDecipheriv('aes-256-gcm', schluessel, Buffer.from(daten.i, 'hex'));
+  entschluesselung.setAuthTag(geheim.subarray(geheim.length - 16));
+  return Buffer.concat([entschluesselung.update(geheim.subarray(0, geheim.length - 16)), entschluesselung.final()]).toString('utf8');
 }
 
 /**

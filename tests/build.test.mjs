@@ -18,6 +18,7 @@ import {
   findePlatzhalter,
   htmlOhneNoindex,
   impressumAusUmgebung,
+  ITERATIONEN,
   maskiere,
   pruefeProjekte,
   roh,
@@ -80,24 +81,29 @@ describe('E-Mail-Schutz', () => {
     assert.equal(umschreibung('vor.name@sub.beispiel.de'), 'vor (punkt) name (at) sub (punkt) beispiel (punkt) de');
   });
   it('verschlüsselt umkehrbar und jedes Mal anders', () => {
-    const a = verschluessele(TEST.IMPRESSUM_EMAIL);
-    const b = verschluessele(TEST.IMPRESSUM_EMAIL);
+    const a = verschluessele(TEST.IMPRESSUM_EMAIL, { iterationen: 1000 });
+    const b = verschluessele(TEST.IMPRESSUM_EMAIL, { iterationen: 1000 });
     assert.equal(entschluessele(a), TEST.IMPRESSUM_EMAIL);
     assert.equal(entschluessele(b), TEST.IMPRESSUM_EMAIL);
-    assert.notDeepEqual(a, b);
-    assert.ok(a.t.length >= 3 && a.t.length <= 4);
+    assert.notEqual(a.geheimnis, b.geheimnis);
+    assert.notEqual(a.daten.s, b.daten.s);
+    assert.ok(a.daten.t.length >= 3 && a.daten.t.length <= 4);
   });
-  it('kein Schlüsselbyte ist 0, also bleibt kein Byte im Klartext', () => {
-    for (let i = 0; i < 50; i++) {
-      const d = verschluessele(TEST.IMPRESSUM_EMAIL);
-      const schluessel = Buffer.from(d.k.split('').reverse().join(''), 'hex');
-      assert.ok(!schluessel.includes(0));
-    }
+  it('nutzt standardmäßig die volle Rundenzahl', () => {
+    assert.ok(ITERATIONEN >= 1_000_000);
+    const d = verschluessele(TEST.IMPRESSUM_EMAIL);
+    assert.equal(d.daten.n, ITERATIONEN);
+    assert.equal(entschluessele(d), TEST.IMPRESSUM_EMAIL);
+  });
+  it('ein falsches Geheimnis entschlüsselt nicht', () => {
+    const d = verschluessele(TEST.IMPRESSUM_EMAIL, { iterationen: 1000 });
+    assert.throws(() => entschluessele({ ...d, geheimnis: '00'.repeat(16) }));
   });
   it('die verschlüsselten Daten enthalten die Adresse in keiner bekannten Form', () => {
     for (let i = 0; i < 50; i++) {
-      const json = JSON.stringify(verschluessele(TEST.IMPRESSUM_EMAIL));
-      assert.deepEqual(findeAdresse([{ pfad: 'k.js', inhalt: json }], TEST.IMPRESSUM_EMAIL), []);
+      const json = JSON.stringify(verschluessele(TEST.IMPRESSUM_EMAIL, { iterationen: 1000 }));
+      assert.deepEqual(findeAdresse([{ pfad: 'k.json', inhalt: json }], TEST.IMPRESSUM_EMAIL), []);
+      assert.deepEqual(findeEmailMuster([{ pfad: 'k.json', inhalt: json }]), []);
     }
   });
   it('findet die Adresse im Klartext, rückwärts, kodiert und als Base64 an jeder Stelle', () => {
@@ -179,7 +185,7 @@ describe('Build', () => {
   it('Vorschau: baut alle Seiten mit Beispieldaten und Hinweis', async () => {
     const ziel = await neuerOrdner();
     await baue({ ziel });
-    for (const datei of ['index.html', 'impressum/index.html', 'impressum/kontakt.js', 'datenschutz/index.html', '404.html', 'robots.txt', 'favicon.svg']) {
+    for (const datei of ['index.html', 'impressum/index.html', 'impressum/kontakt.js', 'impressum/k.json', 'datenschutz/index.html', '404.html', 'robots.txt', 'favicon.svg']) {
       await stat(join(ziel, datei));
     }
     const impressum = await readFile(join(ziel, 'impressum/index.html'), 'utf8');
@@ -208,8 +214,9 @@ describe('Build', () => {
     assert.ok(!impressum.includes('Vorschau:'));
     assert.ok(!impressum.includes('Erika Beispiel'));
     const js = await readFile(join(ziel, 'impressum/kontakt.js'), 'utf8');
-    const daten = JSON.parse(js.match(/var daten = (.*);/)[1]);
-    assert.equal(entschluessele(daten), TEST.IMPRESSUM_EMAIL);
+    const geheimnis = js.match(/var GEHEIMNIS = '([0-9a-f]{32})';/)[1];
+    const daten = JSON.parse(await readFile(join(ziel, 'impressum/k.json'), 'utf8'));
+    assert.equal(entschluessele({ geheimnis, daten }), TEST.IMPRESSUM_EMAIL);
     const start = await readFile(join(ziel, 'index.html'), 'utf8');
     assert.ok(!start.includes(maskiere(TEST.IMPRESSUM_NAME)));
   });

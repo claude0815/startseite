@@ -11,7 +11,7 @@ Abhängigkeiten.
 | `projekte.json` | Alle Projekte. Daraus entstehen Projektliste, Geltungsbereich im Impressum und Datenschutzangaben |
 | `src/rahmen.html`, `src/stil.css` | Gemeinsamer Rahmen und Gestaltung aller Seiten |
 | `src/seiten/` | Startseite, Impressum, Datenschutzhinweis, 404-Seite |
-| `src/impressum/kontakt.js` | Setzt die E-Mail-Adresse erst nach einer echten Eingabe zusammen |
+| `src/impressum/kontakt.js` | Lädt nach der ersten echten Eingabe `impressum/k.json`, leitet den Schlüssel absichtlich aufwendig ab (PBKDF2) und setzt die E-Mail-Adresse als Link ein |
 | `src/robots.txt` | Suchmaschinen erlaubt, KI-Trainings-Crawler ausgesperrt; Vorlage auch für die Projekte |
 | `scripts/build.mjs` | Baut nach `dist/` und prüft das Ergebnis |
 | `scripts/pruefe-seiten.mjs` | Prüft die veröffentlichten Seiten im Browser |

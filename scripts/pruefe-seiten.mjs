@@ -176,14 +176,15 @@ async function pruefeStartseite(browser, ziel, rechtlich, eigeneHosts) {
   const impressumUrl = new URL('impressum/', basis).href;
   const roh = await hole(impressumUrl);
   const skript = await hole(new URL('impressum/kontakt.js', basis).href);
-  if (roh.status !== 200 || skript.status !== 200) {
-    fehler('Impressum oder impressum/kontakt.js nicht erreichbar, E-Mail-Schutz nicht prüfbar');
+  const daten = await hole(new URL('impressum/k.json', basis).href);
+  if (roh.status !== 200 || skript.status !== 200 || daten.status !== 200) {
+    fehler('Impressum, impressum/kontakt.js oder impressum/k.json nicht erreichbar, E-Mail-Schutz nicht prüfbar');
     return;
   }
   const umschreibung = roh.text.match(/<span id="kontakt-mail">([^<]*)<\/span>/)?.[1] ?? '';
   if (/\(at\)/.test(umschreibung) && /\(punkt\)/.test(umschreibung)) ok('Impressum ohne JavaScript: Umschreibung der E-Mail-Adresse lesbar');
   else fehler('Impressum ohne JavaScript: keine lesbare Umschreibung der E-Mail-Adresse');
-  for (const [name, text] of [['HTML', roh.text], ['kontakt.js', skript.text]]) {
+  for (const [name, text] of [['HTML', roh.text], ['kontakt.js', skript.text], ['k.json', daten.text]]) {
     if (EMAIL.test(text)) fehler(`Impressum (${name}): E-Mail-Adresse im Klartext`);
     else if (/mailto:/i.test(text)) fehler(`Impressum (${name}): „mailto:“ im ausgelieferten Code`);
     else ok(`Impressum (${name}): keine Adresse im Klartext, kein „mailto:“`);
@@ -192,8 +193,10 @@ async function pruefeStartseite(browser, ziel, rechtlich, eigeneHosts) {
   // Im Browser: vor der ersten Eingabe kein mailto:, danach ein funktionierender Link.
   const kontext = await browser.newContext();
   const fremd = new Set();
+  let datenGeladen = 0;
   kontext.on('request', (anfrage) => {
     const url = new URL(anfrage.url());
+    if (url.pathname.endsWith('/impressum/k.json')) datenGeladen++;
     if (!['data:', 'blob:', 'about:'].includes(url.protocol) && !eigeneHosts.includes(url.host)) fremd.add(url.host);
   });
   const seite = await kontext.newPage();
@@ -201,12 +204,14 @@ async function pruefeStartseite(browser, ziel, rechtlich, eigeneHosts) {
     await seite.goto(impressumUrl, { waitUntil: 'load', timeout: 30000 });
     await seite.waitForTimeout(1500);
     const vorher = await seite.locator('a[href^="mailto:"]').count();
-    if (vorher === 0) ok('Impressum im Browser: vor der ersten Eingabe kein mailto:-Link');
-    else fehler('Impressum im Browser: mailto:-Link schon vor der ersten Eingabe');
+    if (vorher === 0 && datenGeladen === 0) ok('Impressum im Browser: vor der ersten Eingabe kein mailto:-Link, k.json nicht geladen');
+    else if (vorher) fehler('Impressum im Browser: mailto:-Link schon vor der ersten Eingabe');
+    else fehler('Impressum im Browser: k.json schon vor der ersten Eingabe geladen');
     await seite.mouse.move(200, 200);
     await seite.mouse.move(240, 260);
     const link = seite.locator('#kontakt-mail a[href^="mailto:"]');
-    await link.waitFor({ timeout: 5000 });
+    // PBKDF2 kostet absichtlich Zeit, auf langsamen Rechnern bis zu einigen Sekunden.
+    await link.waitFor({ timeout: 20000 });
     const stimmt = await link.evaluate((a) => {
       const adresse = a.getAttribute('href').slice('mailto:'.length);
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adresse) && a.textContent === adresse;

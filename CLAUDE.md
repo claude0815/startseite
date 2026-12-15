@@ -36,8 +36,10 @@ Diese Regeln gelten für dieses Repo und für jede Änderung an den Web-Projekte
   Die fertige Seite nur als Pages-Artefakt hochladen, mit kürzester Aufbewahrung.
 - Die E-Mail-Adresse steht nur auf `/impressum/` und im ausgelieferten HTML, CSS und JavaScript nie im Klartext
   (kein `name@domain`, kein `mailto:`, kein einfaches Base64). Ohne JavaScript steht dort eine lesbare Umschreibung;
-  erst nach einer echten Eingabe setzt ein eigenes Skript einen `mailto:`-Link zusammen. Das Build-Skript durchsucht
-  `dist/` nach der Adresse (Klartext und Base64) und bricht bei einem Treffer ab, ohne sie auszugeben.
+  erst nach einer echten Eingabe setzt ein eigenes Skript einen `mailto:`-Link zusammen. Dafür lädt es erst dann
+  `impressum/k.json` (AES-256-GCM, Schlüssel per PBKDF2-SHA-256 mit `ITERATIONEN` Runden aus `scripts/lib.mjs`,
+  bei jedem Build neu). Das Build-Skript durchsucht `dist/` nach der Adresse (Klartext, Base64 und weitere Formen)
+  und bricht bei einem Treffer ab, ohne sie auszugeben.
 - `DOMAIN` und die Subdomains **nicht bewerben**: nicht in README, Repo-Beschreibung oder Website-Feld.
   Im Code (`projekte.json`, Impressum-Links) sind sie unvermeidbar.
 - Keine PDFs oder Bilder mit persönlichen Daten ablegen (GitHub Pages erlaubt kein `X-Robots-Tag`).
