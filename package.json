@@ -1,0 +1,16 @@
+{
+  "name": "startseite",
+  "private": true,
+  "type": "module",
+  "description": "Startseite mit Projektliste, Impressum und Datenschutzhinweis",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "vorschau": "node scripts/build.mjs && node scripts/vorschau.mjs",
+    "pruefen": "node scripts/pruefe-seiten.mjs",
+    "pruefen:lokal": "node scripts/build.mjs && node scripts/pruefe-seiten.mjs --lokal"
+  }
+}

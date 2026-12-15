@@ -1,0 +1,70 @@
+# Prüft jeden Push und Pull Request mit erfundenen Beispieldaten.
+# Nur auf main wird mit den echten Angaben gebaut und auf GitHub Pages veröffentlicht.
+# Die Secrets kommen ausschließlich im Job „veroeffentlichen“ vor.
+name: Prüfen und veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    name: Prüfen (Beispieldaten)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Tests
+        run: npm test
+      - name: Bauen mit Beispieldaten
+        run: node scripts/build.mjs
+
+  veroeffentlichen:
+    name: Veröffentlichen
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: pruefen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Bauen mit den Angaben aus den Secrets
+        # Bricht ab, wenn ein Secret fehlt, ein Platzhalter übrig bleibt oder die
+        # E-Mail-Adresse lesbar in dist/ steht. Gibt keine Werte aus.
+        run: node scripts/build.mjs --veroeffentlichen
+        env:
+          IMPRESSUM_NAME: ${{ secrets.IMPRESSUM_NAME }}
+          IMPRESSUM_STRASSE: ${{ secrets.IMPRESSUM_STRASSE }}
+          IMPRESSUM_ORT: ${{ secrets.IMPRESSUM_ORT }}
+          IMPRESSUM_EMAIL: ${{ secrets.IMPRESSUM_EMAIL }}
+      - name: Seite als Pages-Artefakt hochladen (1 Tag Aufbewahrung)
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+          retention-days: 1
+      - id: deployment
+        name: Auf GitHub Pages veröffentlichen
+        uses: actions/deploy-pages@v5
