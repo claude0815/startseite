@@ -1,0 +1,76 @@
+{
+  "domain": "svscoding.de",
+  "github_konto": "claude0815",
+  "projekte": [
+    {
+      "titel": "Schulrechts-Quiz Bremen",
+      "beschreibung": "Multiple-Choice-Quiz zur Oberstufen-, Abiturprüfungs-, Zeugnis- und Sek-I-Verordnung im Land Bremen, mit Erklärung und Fundstelle zu jeder Frage und Duell per Link.",
+      "url": "https://quiz.svscoding.de/",
+      "repo": "gyoquiz",
+      "typ": "App",
+      "offline": false,
+      "sichtbar": false,
+      "datenschutz": [
+        "Im Speicher des Browsers (Local Storage): Lernstand, Einstellungen, eigene und erhaltene Duelle sowie der zuletzt für Duelle eingegebene Name.",
+        "Duell-Links enthalten den gewählten Namen, die Fragen, die Ergebnisse und die Antwortzeiten. Diese Angaben stehen im Link hinter dem Zeichen #; dieser Teil wird beim Aufruf nicht an den Server übertragen. Wer einen Duell-Link weitergibt, gibt diese Angaben an die Empfängerin oder den Empfänger weiter."
+      ]
+    },
+    {
+      "titel": "Vom Pixel zum Schnitt",
+      "beschreibung": "Ein Pixelbild wird Schritt für Schritt in Schnittpfade (SVG) umgewandelt und an einen Schneideplotter geschickt. Jeder Verarbeitungsschritt ist sichtbar.",
+      "url": "https://schnitt.svscoding.de/",
+      "repo": "silhouette",
+      "typ": "App",
+      "offline": true,
+      "sichtbar": false,
+      "datenschutz": [
+        "Bilder und SVG-Dateien, die Sie öffnen, werden nur im Browser verarbeitet und nicht hochgeladen. Das Bild selbst wird nicht gespeichert.",
+        "Im Speicher des Browsers (Local Storage): Ihre eigene Fassung des SVG-Dokuments, Programme aus „SVG per Programm“, Voreinstellungen für den Schneideplotter und die Checkliste des Machbarkeitstests.",
+        "Offline-Speicher (Cache Storage): die Dateien der App, damit sie auch ohne Internet funktioniert.",
+        "USB und Bluetooth: Eine Verbindung zum Schneideplotter entsteht erst, wenn Sie im Dialog des Browsers ein Gerät auswählen. Die Schnittdaten gehen nur an dieses Gerät."
+      ]
+    },
+    {
+      "titel": "Animationen",
+      "beschreibung": "Drei Animationen für den Informatikunterricht: vom Implementationsdiagramm zu Java in BlueJ, die Prüfziffer der EAN-13 und der Aufbau eines QR-Codes.",
+      "url": "https://animationen.svscoding.de/",
+      "repo": "animations",
+      "typ": "Seite",
+      "offline": false,
+      "sichtbar": false,
+      "datenschutz": [
+        "Speichert nichts auf Ihrem Gerät."
+      ]
+    },
+    {
+      "titel": "WürfelWelt",
+      "beschreibung": "3D-Modelle erscheinen im Kamerabild auf einem selbst gebastelten Papierwürfel und lassen sich mit der Hand drehen und von allen Seiten ansehen.",
+      "url": "https://wuerfel.svscoding.de/",
+      "repo": "wuerfelwelt",
+      "typ": "App",
+      "offline": true,
+      "sichtbar": false,
+      "datenschutz": [
+        "Im Speicher des Browsers: das zuletzt geöffnete Modell, ob das Kamerabild gezeigt wird, und für die laufende Sitzung die Filter im Modellkatalog.",
+        "Offline-Speicher (Cache Storage): die Dateien der App sowie angesehene oder gespeicherte 3D-Modelle. Löschen können Sie ihn in der App unter „Einstellungen → Offline-Speicher“.",
+        "Weiterer Würfel: Eine vom Gerät geladene Würfeldatei bleibt im Offline-Speicher, bis Sie sie in den Einstellungen entfernen oder die Website-Daten löschen. Sie wird nicht hochgeladen.",
+        "Eigene Modelle werden nur auf dem Gerät geöffnet, nicht hochgeladen und nicht gespeichert.",
+        "Kamera: Sie startet erst, wenn Sie den Würfel starten und im Browser zustimmen. Das Kamerabild wird nur auf dem Gerät ausgewertet, um die Lage des Würfels zu erkennen; es wird weder übertragen noch gespeichert.",
+        "Fotos entstehen nur, wenn Sie „Foto aufnehmen“ antippen. Ob Sie ein Foto sichern oder teilen, entscheiden Sie selbst."
+      ]
+    },
+    {
+      "titel": "WTR-Trainer",
+      "beschreibung": "Vorführ-Emulator eines wissenschaftlichen Schulrechners für den Unterricht am Beamer. Kein zugelassenes Hilfsmittel für Prüfungen.",
+      "url": "https://rechner.svscoding.de/",
+      "repo": "wtr-trainer",
+      "typ": "App",
+      "offline": true,
+      "sichtbar": false,
+      "datenschutz": [
+        "Im Speicher des Browsers (Local Storage): Einstellungen und der Zustand des Rechners, zum Beispiel Eingaben, Verlauf und gespeicherte Werte, damit nach dem Neuladen alles wieder da ist.",
+        "Offline-Speicher (Cache Storage): die Dateien der App, damit sie auch ohne Internet funktioniert."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+/* Wird beim Bauen in jede Seite eingebettet. Systemschrift, hell und dunkel. */
+:root {
+  color-scheme: light dark;
+  --hintergrund: #fbfaf7;
+  --flaeche: #ffffff;
+  --text: #1d1f23;
+  --leise: #565b64;
+  --linie: #dcd9d2;
+  --link: #1d4ed8;
+  --link-besucht: #6d28d9;
+  --fokus: #b45309;
+  --marke-hg: #eef2ff;
+  --marke-text: #312e81;
+  --hinweis-hg: #fff7ed;
+  --hinweis-linie: #f59e0b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #15171b;
+    --flaeche: #1d2026;
+    --text: #e9e7e2;
+    --leise: #a7abb3;
+    --linie: #343943;
+    --link: #93b4ff;
+    --link-besucht: #c4a7ff;
+    --fokus: #fbbf24;
+    --marke-hg: #262b45;
+    --marke-text: #c7d2fe;
+    --hinweis-hg: #2a2115;
+    --hinweis-linie: #d97706;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--hintergrund);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.kopf, main, .fuss {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+
+.kopf { padding-top: 1.25rem; }
+.kopf .name { font-weight: 600; text-decoration: none; color: var(--leise); display: inline-block; padding: .5rem 0; }
+.kopf .name:hover { color: var(--text); text-decoration: underline; }
+
+main { flex: 1; padding-top: .5rem; padding-bottom: 2.5rem; }
+.springen + main { padding-top: 2rem; }
+
+h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.2; margin: 1rem 0 1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.25rem; line-height: 1.3; margin: 2rem 0 .5rem; }
+h3 { font-size: 1.05rem; line-height: 1.35; margin: 1.5rem 0 .25rem; }
+p, ul { margin: 0 0 1rem; }
+ul { padding-left: 1.25rem; }
+li + li { margin-top: .35rem; }
+
+a { color: var(--link); text-underline-offset: .15em; }
+a:visited { color: var(--link-besucht); }
+a:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; border-radius: 2px; }
+
+.einleitung { font-size: 1.125rem; color: var(--leise); }
+.leise { color: var(--leise); }
+.klein { font-size: .9375rem; }
+
+.springen {
+  position: absolute; left: .5rem; top: -3rem;
+  background: var(--flaeche); color: var(--text);
+  padding: .5rem .75rem; border: 2px solid var(--fokus); border-radius: 6px; z-index: 1;
+}
+.springen:focus { top: .5rem; }
+
+.projekte { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1rem; }
+.projekt {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  padding: 1rem 1.25rem 1.1rem;
+  margin: 0;
+}
+.projekt h2 { margin: 0 0 .35rem; font-size: 1.2rem; }
+.projekt h2 a { text-decoration: none; }
+.projekt h2 a:hover { text-decoration: underline; }
+.projekt p { margin: 0 0 .6rem; }
+.merkmale { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; font-size: .9375rem; margin: 0; }
+.marke { background: var(--marke-hg); color: var(--marke-text); border-radius: 999px; padding: .1rem .6rem; font-size: .875rem; }
+.merkmale a { margin-left: auto; padding: .35rem 0; }
+
+.hinweis {
+  background: var(--hinweis-hg);
+  border-left: 4px solid var(--hinweis-linie);
+  padding: .75rem 1rem;
+  border-radius: 0 8px 8px 0;
+  margin: 1rem 0 1.5rem;
+}
+
+.anschrift { font-style: normal; margin: 0 0 1rem; }
+
+.fuss { border-top: 1px solid var(--linie); padding-top: .75rem; padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+.fuss nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.fuss a { display: inline-block; padding: .6rem 0; min-height: 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  a { transition: color .15s ease; }
+}
+
+@media print {
+  .springen, .fuss { display: none; }
+  body { background: #fff; color: #000; }
+}
