@@ -51,7 +51,7 @@ Platzhalter übrig oder steht die E-Mail-Adresse irgendwo lesbar in `dist/`, bri
    | Name | Inhalt |
    |---|---|
    | `IMPRESSUM_NAME` | Vor- und Nachname |
-   | `IMPRESSUM_STRASSE` | Straße und Hausnummer (kein Postfach) |
+   | `IMPRESSUM_STRASSE` | Straße und Hausnummer (kein Postfach). Davor ist eine Zusatzzeile wie „c/o …“ erlaubt, also höchstens zwei Zeilen |
    | `IMPRESSUM_ORT` | Postleitzahl und Ort |
    | `IMPRESSUM_EMAIL` | die eigene Adresse fürs Impressum |
 
