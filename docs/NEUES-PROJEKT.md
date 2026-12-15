@@ -55,7 +55,8 @@ Repo `startseite`. Bei jeder Änderung gilt:
 
 - Jede HTML-Seite hat im `<head>`: `<meta name="robots" content="noindex, nofollow">`
 - `robots.txt` im Wurzelordner der ausgelieferten Seite ist eine Kopie von `src/robots.txt` aus `startseite`:
-  Suchmaschinen erlaubt, KI-Trainings-Crawler ausgesperrt. Nie `Disallow: /` für alle.
+  Suchmaschinen dürfen abrufen (nur so sehen sie das `noindex`), KI-Trainings-Crawler sind ausgesperrt.
+  Nie `Disallow: /` für alle.
 - Pfade bleiben relativ, die Seite muss unter jeder Adresse laufen.
 - Links „Impressum“ (`https://svscoding.de/impressum/`) und „Datenschutz“ (`https://svscoding.de/datenschutz/`)
   sind von jeder Ansicht aus in höchstens zwei Klicks erreichbar. Kein eigenes Impressum, keine eigene

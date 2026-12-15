@@ -16,7 +16,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KI_CRAWLER, robotsErlaubt, SUCHMASCHINEN } from './lib.mjs';
+import { KI_CRAWLER, robotsErlaubt, SUCHMASCHINEN, UMSCHREIBUNG_MUSTER } from './lib.mjs';
 import { starteServer } from './vorschau.mjs';
 
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -182,7 +182,7 @@ async function pruefeStartseite(browser, ziel, rechtlich, eigeneHosts) {
     return;
   }
   const umschreibung = roh.text.match(/<span id="kontakt-mail">([^<]*)<\/span>/)?.[1] ?? '';
-  if (/\(at\)/.test(umschreibung) && /\(punkt\)/.test(umschreibung)) ok('Impressum ohne JavaScript: Umschreibung der E-Mail-Adresse lesbar');
+  if (UMSCHREIBUNG_MUSTER.test(umschreibung.trim())) ok('Impressum ohne JavaScript: Umschreibung der E-Mail-Adresse lesbar');
   else fehler('Impressum ohne JavaScript: keine lesbare Umschreibung der E-Mail-Adresse');
   for (const [name, text] of [['HTML', roh.text], ['kontakt.js', skript.text], ['k.json', daten.text]]) {
     if (EMAIL.test(text)) fehler(`Impressum (${name}): E-Mail-Adresse im Klartext`);

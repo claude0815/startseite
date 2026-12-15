@@ -23,6 +23,7 @@ import {
   pruefeProjekte,
   roh,
   umschreibung,
+  UMSCHREIBUNG_MUSTER,
   verschluessele,
 } from '../scripts/lib.mjs';
 
@@ -78,7 +79,23 @@ describe('Secrets', () => {
 
 describe('E-Mail-Schutz', () => {
   it('umschreibt die Adresse lesbar', () => {
-    assert.equal(umschreibung('vor.name@sub.beispiel.de'), 'vor (punkt) name (at) sub (punkt) beispiel (punkt) de');
+    const text = umschreibung('vor.name@sub.beispiel.de');
+    assert.equal(text, '„vor.name“ und „sub.beispiel.de“, dazwischen das Zeichen @');
+    assert.ok(UMSCHREIBUNG_MUSTER.test(text));
+    assert.deepEqual(findeEmailMuster([{ pfad: 'x', inhalt: `<span>${text}</span>` }]), []);
+    assert.deepEqual(findeAdresse([{ pfad: 'x', inhalt: `<span>${text}</span>` }], 'vor.name@sub.beispiel.de'), []);
+  });
+  it('findet leicht auflösbare Umschreibungen', () => {
+    const e = 'vor.name@sub.beispiel.de';
+    for (const inhalt of [
+      'vor (punkt) name (at) sub (punkt) beispiel (punkt) de',
+      'vor.name [at] sub.beispiel [dot] de',
+      'Vor.Name AT sub DOT beispiel DOT de',
+      'vor.name(at)sub.beispiel.de',
+      'vor.name<span>@</span>sub.beispiel.de',
+    ]) {
+      assert.ok(findeAdresse([{ pfad: 'x', inhalt }], e).some((f) => f.art === 'leicht auflösbare Umschreibung'), inhalt);
+    }
   });
   it('verschlüsselt umkehrbar und jedes Mal anders', () => {
     const a = verschluessele(TEST.IMPRESSUM_EMAIL, { iterationen: 1000 });

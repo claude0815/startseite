@@ -35,7 +35,8 @@ Diese Regeln gelten für dieses Repo und für jede Änderung an den Web-Projekte
   Secrets nur im Veröffentlichungs-Job auf `main`. Werte HTML-maskieren und nie ausgeben (auch nicht in Logs).
   Die fertige Seite nur als Pages-Artefakt hochladen, mit kürzester Aufbewahrung.
 - Die E-Mail-Adresse steht nur auf `/impressum/` und im ausgelieferten HTML, CSS und JavaScript nie im Klartext
-  (kein `name@domain`, kein `mailto:`, kein einfaches Base64). Ohne JavaScript steht dort eine lesbare Umschreibung;
+  (kein `name@domain`, kein `mailto:`, kein einfaches Base64). Ohne JavaScript steht dort eine lesbare Umschreibung
+  (nicht „(at)/(punkt)“, das lösen Adress-Sammler auf);
   erst nach einer echten Eingabe setzt ein eigenes Skript einen `mailto:`-Link zusammen. Dafür lädt es erst dann
   `impressum/k.json` (AES-256-GCM, Schlüssel per PBKDF2-SHA-256 mit `ITERATIONEN` Runden aus `scripts/lib.mjs`,
   bei jedem Build neu). Das Build-Skript durchsucht `dist/` nach der Adresse (Klartext, Base64 und weitere Formen)

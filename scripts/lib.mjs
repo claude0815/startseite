@@ -71,12 +71,18 @@ export function istEmail(text) {
   return /^[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]+$/.test(text);
 }
 
-/** Lesbare Umschreibung, z. B. „kontakt (at) beispiel (punkt) de“. */
+/**
+ * Lesbare Umschreibung für das Impressum ohne JavaScript, z. B.
+ * „kontakt“ und „beispiel.de“, dazwischen das Zeichen @
+ * Bewusst nicht „kontakt (at) beispiel (punkt) de“: Dieses Muster lösen Adress-Sammler längst auf.
+ */
 export function umschreibung(email) {
   const [lokal, domain] = email.split('@');
-  const punkte = (teil) => teil.split('.').join(' (punkt) ');
-  return `${punkte(lokal)} (at) ${punkte(domain)}`;
+  return `„${lokal}“ und „${domain}“, dazwischen das Zeichen @`;
 }
+
+/** Erkennt die Umschreibung im ausgelieferten HTML (Teile können HTML-maskiert sein). */
+export const UMSCHREIBUNG_MUSTER = /^„[^“<]+“ und „[^“<]+\.[^“<]+“, dazwischen das Zeichen @$/;
 
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
@@ -155,6 +161,20 @@ export function verboteneFormen(email) {
   return formen;
 }
 
+/**
+ * Macht die üblichen Verschleierungen rückgängig, die Adress-Sammler ohnehin auflösen:
+ * „name (at) domain (punkt) de“, „name [at] domain [dot] de“, „name at domain dot de“,
+ * „name<span>@</span>domain.de“. Erwartet Kleinbuchstaben.
+ */
+function entschleiere(klein) {
+  return klein
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s*[([{]\s*(at|ät|aet|klammeraffe)\s*[)\]}]\s*/g, '@')
+    .replace(/\s*[([{]\s*(dot|punkt)\s*[)\]}]\s*/g, '.')
+    .replace(/\s+(at|ät)\s+/g, '@')
+    .replace(/\s+(dot|punkt)\s+/g, '.');
+}
+
 /** Sucht in den Dateien nach der Adresse. Gibt nur Pfad und Art des Fundes zurück. */
 export function findeAdresse(dateien, email) {
   const formen = verboteneFormen(email);
@@ -164,6 +184,9 @@ export function findeAdresse(dateien, email) {
     for (const [art, muster, ohneGross] of formen) {
       const gefunden = ohneGross ? klein.includes(muster.toLowerCase()) : inhalt.includes(muster);
       if (gefunden) funde.push({ pfad, art });
+    }
+    if (!klein.includes(email.toLowerCase()) && entschleiere(klein).includes(email.toLowerCase())) {
+      funde.push({ pfad, art: 'leicht auflösbare Umschreibung' });
     }
   }
   return funde;
