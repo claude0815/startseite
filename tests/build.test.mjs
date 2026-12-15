@@ -72,8 +72,12 @@ describe('Secrets', () => {
   it('lehnt ein Postfach ab', () => {
     assert.throws(() => impressumAusUmgebung({ ...TEST, IMPRESSUM_STRASSE: 'Postfach 12 34' }), /Postfach/);
   });
-  it('lehnt Zeilenumbrüche ab', () => {
+  it('lehnt Zeilenumbrüche ab, außer einer Zusatzzeile bei der Straße', () => {
     assert.throws(() => impressumAusUmgebung({ ...TEST, IMPRESSUM_NAME: 'A\nB' }), /IMPRESSUM_NAME/);
+    assert.throws(() => impressumAusUmgebung({ ...TEST, IMPRESSUM_ORT: '99999\nNirgendwo' }), /IMPRESSUM_ORT/);
+    const werte = impressumAusUmgebung({ ...TEST, IMPRESSUM_STRASSE: ' c/o Erfundene Agentur \r\n\r\n Ausgedachte Allee 7b \n' });
+    assert.equal(werte.IMPRESSUM_STRASSE, 'c/o Erfundene Agentur\nAusgedachte Allee 7b');
+    assert.throws(() => impressumAusUmgebung({ ...TEST, IMPRESSUM_STRASSE: 'a\nb\nc' }), /mehr als zwei Zeilen/);
   });
 });
 
@@ -221,6 +225,12 @@ describe('Build', () => {
     await assert.rejects(stat(ziel));
   });
 
+  it('Veröffentlichen mit c/o-Zeile: zwei Zeilen, beide maskiert', async () => {
+    const ziel = await neuerOrdner();
+    await baue({ ziel, veroeffentlichen: true, umgebung: { ...TEST, IMPRESSUM_STRASSE: 'c/o Erfunden & Partner\nAusgedachte Allee 7b' } });
+    const impressum = await readFile(join(ziel, 'impressum/index.html'), 'utf8');
+    assert.match(impressum, /c\/o Erfunden &amp; Partner<br>\s*Ausgedachte Allee 7b<br>\s*99999 Nirgendwo/);
+  });
   it('Veröffentlichen mit Secrets: echte Angaben nur im Impressum, Adresse nur verschlüsselt', async () => {
     const ziel = await neuerOrdner();
     await baue({ ziel, veroeffentlichen: true, umgebung: TEST });

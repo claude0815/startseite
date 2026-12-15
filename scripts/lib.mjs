@@ -55,6 +55,12 @@ export function impressumAusUmgebung(umgebung) {
     throw new BuildFehler(`Diese Secrets fehlen oder sind leer: ${fehlend.join(', ')}`);
   }
   const werte = Object.fromEntries(SECRETS.map((name) => [name, String(umgebung[name]).trim()]));
+  // IMPRESSUM_STRASSE darf eine Zusatzzeile davor haben, z. B. „c/o …“. Leere Zeilen fallen weg.
+  const strasse = werte.IMPRESSUM_STRASSE.split(/\r\n|\r|\n/).map((zeile) => zeile.trim()).filter(Boolean);
+  if (strasse.length > 2) {
+    throw new BuildFehler('IMPRESSUM_STRASSE hat mehr als zwei Zeilen. Erlaubt sind eine Zusatzzeile wie „c/o …“ und darunter Straße mit Hausnummer.');
+  }
+  werte.IMPRESSUM_STRASSE = strasse.join('\n');
   if (!istEmail(werte.IMPRESSUM_EMAIL)) {
     throw new BuildFehler('IMPRESSUM_EMAIL sieht nicht wie eine E-Mail-Adresse aus.');
   }
@@ -62,7 +68,9 @@ export function impressumAusUmgebung(umgebung) {
     throw new BuildFehler('IMPRESSUM_STRASSE scheint ein Postfach zu sein. Nötig ist eine ladungsfähige Anschrift.');
   }
   for (const name of SECRETS) {
-    if (/[\r\n]/.test(werte[name])) throw new BuildFehler(`${name} enthält einen Zeilenumbruch.`);
+    if (name !== 'IMPRESSUM_STRASSE' && /[\r\n]/.test(werte[name])) {
+      throw new BuildFehler(`${name} enthält einen Zeilenumbruch.`);
+    }
   }
   return werte;
 }

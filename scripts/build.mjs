@@ -114,7 +114,7 @@ export async function baue({ veroeffentlichen = false, umgebung = process.env, z
     DATENSCHUTZ_PROJEKTE: roh(datenschutzProjekte(projekte)),
     VORSCHAU_HINWEIS: roh(vorschau),
     IMPRESSUM_NAME: impressum.IMPRESSUM_NAME,
-    IMPRESSUM_STRASSE: impressum.IMPRESSUM_STRASSE,
+    IMPRESSUM_STRASSE: roh(impressum.IMPRESSUM_STRASSE.split('\n').map(maskiere).join('<br>\n      ')),
     IMPRESSUM_ORT: impressum.IMPRESSUM_ORT,
     EMAIL_UMSCHREIBUNG: umschreibung(impressum.IMPRESSUM_EMAIL),
   };
@@ -171,10 +171,12 @@ async function pruefeErgebnis(ziel, impressum, erlaubteHosts) {
 
   // Name und Anschrift gehören nur ins Impressum.
   for (const name of ['IMPRESSUM_NAME', 'IMPRESSUM_STRASSE']) {
-    const wert = maskiere(impressum[name]).toLowerCase();
-    for (const { pfad, inhalt } of dateien) {
-      if (pfad !== join('impressum', 'index.html') && inhalt.toLowerCase().includes(wert)) {
-        probleme.push(`${pfad}: Wert von ${name} steht außerhalb des Impressums`);
+    for (const zeile of impressum[name].split('\n')) {
+      const wert = maskiere(zeile).toLowerCase();
+      for (const { pfad, inhalt } of dateien) {
+        if (pfad !== join('impressum', 'index.html') && inhalt.toLowerCase().includes(wert)) {
+          probleme.push(`${pfad}: Wert von ${name} steht außerhalb des Impressums`);
+        }
       }
     }
   }
