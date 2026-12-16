@@ -9,7 +9,7 @@
       "repo": "gyoquiz",
       "typ": "App",
       "offline": false,
-      "sichtbar": false,
+      "sichtbar": true,
       "datenschutz": [
         "Im Speicher des Browsers (Local Storage): Lernstand, Einstellungen, eigene und erhaltene Duelle sowie der zuletzt für Duelle eingegebene Name.",
         "Duell-Links enthalten den gewählten Namen, die Fragen, die Ergebnisse und die Antwortzeiten. Diese Angaben stehen im Link hinter dem Zeichen #; dieser Teil wird beim Aufruf nicht an den Server übertragen. Wer einen Duell-Link weitergibt, gibt diese Angaben an die Empfängerin oder den Empfänger weiter."
