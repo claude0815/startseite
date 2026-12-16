@@ -22,7 +22,7 @@
       "repo": "silhouette",
       "typ": "App",
       "offline": true,
-      "sichtbar": false,
+      "sichtbar": true,
       "datenschutz": [
         "Bilder und SVG-Dateien, die Sie öffnen, werden nur im Browser verarbeitet und nicht hochgeladen. Das Bild selbst wird nicht gespeichert.",
         "Im Speicher des Browsers (Local Storage): Ihre eigene Fassung des SVG-Dokuments, Programme aus „SVG per Programm“, Voreinstellungen für den Schneideplotter und die Checkliste des Machbarkeitstests.",
@@ -49,7 +49,7 @@
       "repo": "wuerfelwelt",
       "typ": "App",
       "offline": true,
-      "sichtbar": false,
+      "sichtbar": true,
       "datenschutz": [
         "Im Speicher des Browsers: das zuletzt geöffnete Modell, ob das Kamerabild gezeigt wird, und für die laufende Sitzung die Filter im Modellkatalog.",
         "Offline-Speicher (Cache Storage): die Dateien der App sowie angesehene oder gespeicherte 3D-Modelle. Löschen können Sie ihn in der App unter „Einstellungen → Offline-Speicher“.",
@@ -66,7 +66,7 @@
       "repo": "wtr-trainer",
       "typ": "App",
       "offline": true,
-      "sichtbar": false,
+      "sichtbar": true,
       "datenschutz": [
         "Im Speicher des Browsers (Local Storage): Einstellungen und der Zustand des Rechners, zum Beispiel Eingaben, Verlauf und gespeicherte Werte, damit nach dem Neuladen alles wieder da ist.",
         "Offline-Speicher (Cache Storage): die Dateien der App, damit sie auch ohne Internet funktioniert."
