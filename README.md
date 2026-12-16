@@ -67,3 +67,7 @@ neu starten.
 
 Die verbindlichen Regeln stehen in [`CLAUDE.md`](CLAUDE.md). Commits nur mit der `noreply`-Adresse von GitHub
 (*Settings → Emails → Keep my email addresses private* im eigenen Konto).
+
+## Lizenz
+
+MIT, siehe [`LICENSE`](LICENSE).
