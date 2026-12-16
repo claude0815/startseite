@@ -37,7 +37,7 @@
       "repo": "animations",
       "typ": "Seite",
       "offline": false,
-      "sichtbar": false,
+      "sichtbar": true,
       "datenschutz": [
         "Speichert nichts auf Ihrem Gerät."
       ]
