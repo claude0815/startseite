@@ -71,6 +71,19 @@
         "Im Speicher des Browsers (Local Storage): Einstellungen und der Zustand des Rechners, zum Beispiel Eingaben, Verlauf und gespeicherte Werte, damit nach dem Neuladen alles wieder da ist.",
         "Offline-Speicher (Cache Storage): die Dateien der App, damit sie auch ohne Internet funktioniert."
       ]
+    },
+    {
+      "titel": "Girocode-Generator",
+      "beschreibung": "Erzeugt aus Empfänger, IBAN, BIC, Betrag und Verwendungszweck einen Girocode (EPC-QR-Code) und einen Bezahlcode, die Banking-Apps für eine Überweisung einlesen. Ohne Gewähr.",
+      "url": "https://girocode.svscoding.de/",
+      "repo": "javascript-girocode-bezahlcode",
+      "typ": "Seite",
+      "offline": false,
+      "sichtbar": false,
+      "datenschutz": [
+        "Speichert nichts im Speicher des Browsers. Die Eingaben werden nur im Browser verarbeitet und nicht übertragen.",
+        "Nach „Generieren“ stehen Empfänger, IBAN, BIC, Betrag und Verwendungszweck in der Adresse hinter dem Zeichen #. Dieser Teil wird beim Aufruf nicht an den Server übertragen, bleibt aber im Verlauf des Browsers, bis Sie ihn löschen. Wer die Adresse weitergibt, gibt diese Angaben an die Empfängerin oder den Empfänger weiter."
+      ]
     }
   ]
 }

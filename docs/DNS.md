@@ -71,6 +71,7 @@ Für jedes Projekt erst dann, wenn ich Bescheid gebe, dass der Umzug im Projekt 
 | `animations` | `animationen.svscoding.de` | CNAME | `animationen` | `claude0815.github.io` |
 | `wuerfelwelt` | `wuerfel.svscoding.de` | CNAME | `wuerfel` | `claude0815.github.io` |
 | `wtr-trainer` | `rechner.svscoding.de` | CNAME | `rechner` | `claude0815.github.io` |
+| `javascript-girocode-bezahlcode` | `girocode.svscoding.de` | CNAME | `girocode` | `claude0815.github.io` |
 
 Danach leitet die alte Adresse `claude0815.github.io/REPO/` von selbst auf die Subdomain weiter.
 
